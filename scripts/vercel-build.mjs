@@ -16,7 +16,14 @@ if (isPostgres) {
 execSync("npx prisma generate", { stdio: "inherit" });
 
 if (isPostgres) {
-  execSync("npx prisma db push --skip-generate", { stdio: "inherit" });
+  const pushUrl =
+    process.env.DATABASE_URL_UNPOOLED ??
+    process.env.POSTGRES_URL_NON_POOLING ??
+    databaseUrl;
+  execSync("npx prisma db push --skip-generate", {
+    stdio: "inherit",
+    env: { ...process.env, DATABASE_URL: pushUrl },
+  });
 }
 
 execSync("npx next build", { stdio: "inherit" });
