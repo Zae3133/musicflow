@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: musicflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: musicflow
+      POSTGRES_PASSWORD: musicflow
+      POSTGRES_DB: musicflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - musicflow-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U musicflow -d musicflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  musicflow-db-data:

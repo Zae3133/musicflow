@@ -1,0 +1,107 @@
+// Local development database (SQLite — zero setup).
+// For production, use prisma/schema.postgres.prisma (PostgreSQL).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  name              String
+  passwordHash      String
+  plan              String   @default("FREE")
+  stripeCustomerId  String?
+  stripeSubscriptionId String?
+  planRenewsAt      DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  connections PlatformConnection[]
+  transfers   Transfer[]
+  libraries   LibraryCache[]
+}
+
+model PlatformConnection {
+  id                String   @id @default(cuid())
+  userId            String
+  platform          String
+  providerAccountId String
+  displayName       String
+  accessToken       String
+  refreshToken      String?
+  expiresAt         DateTime?
+  scope             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+  @@index([userId])
+}
+
+model LibraryCache {
+  id            String   @id @default(cuid())
+  userId        String
+  platform      String
+  playlistCount Int      @default(0)
+  trackCount    Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+}
+
+model Transfer {
+  id             String    @id @default(cuid())
+  userId         String
+  sourcePlatform String
+  targetPlatform String
+  status         String    @default("PENDING")
+  totalItems     Int       @default(0)
+  completedItems Int       @default(0)
+  failedItems    Int       @default(0)
+  skippedItems   Int       @default(0)
+  targetPlaylistId   String?
+  targetPlaylistName String?
+  error          String?
+  createdAt      DateTime  @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items TransferItem[]
+
+  @@index([userId, createdAt])
+}
+
+model TransferItem {
+  id             String   @id @default(cuid())
+  transferId     String
+  position       Int
+  sourceTitle    String
+  sourceArtist   String
+  sourceAlbum    String?
+  sourceDuration Int?
+  sourceTrackId  String?
+  status         String   @default("PENDING")
+  matchId        String?
+  matchTitle     String?
+  matchArtist    String?
+  matchAlbum     String?
+  matchDuration  Int?
+  confidence     Int?
+  error          String?
+  manual         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  transfer Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+
+  @@index([transferId, position])
+}
