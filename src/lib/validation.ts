@@ -52,6 +52,14 @@ export const manualMatchSchema = z.object({
   confidence: z.number().int().min(0).max(100).optional(),
 });
 
+export const appleMusicConnectSchema = z.object({
+  musicUserToken: z
+    .string()
+    .trim()
+    .min(20, "Jeton utilisateur Apple Music invalide.")
+    .max(8000, "Jeton utilisateur Apple Music trop long."),
+});
+
 export const settingsSchema = z.object({
   name: z.string().trim().min(2).max(60),
 });

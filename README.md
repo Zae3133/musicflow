@@ -22,7 +22,7 @@ Plateforme de transfert de playlists et de bibliothèques musicales entre servic
 ## Fonctionnalités
 
 - Inscription / connexion par email et mot de passe, sessions JWT signées.
-- Connexion OAuth aux plateformes compatibles, jetons chiffrés au repos (AES-256-GCM).
+- Connexion OAuth aux plateformes compatibles et MusicKit pour Apple Music, jetons chiffrés au repos (AES-256-GCM).
 - Lecture des playlists, albums, titres likés et bibliothèques.
 - Transfert en trois étapes : source, destination, contenus.
 - Correspondance automatique titre / artiste / album / durée / version, avec revue manuelle des cas ambigus.
@@ -94,7 +94,7 @@ npm run db:seed
 | `DEEZER_CLIENT_ID` / `DEEZER_CLIENT_SECRET` | OAuth Deezer |
 | `SOUNDCLOUD_CLIENT_ID` / `SOUNDCLOUD_CLIENT_SECRET` | OAuth SoundCloud |
 | `TIDAL_CLIENT_ID` / `TIDAL_CLIENT_SECRET` | OAuth TIDAL (approbation requise) |
-| `APPLE_MUSIC_*` | MusicKit, non actif dans cette version |
+| `APPLE_MUSIC_TEAM_ID` / `APPLE_MUSIC_KEY_ID` / `APPLE_MUSIC_PRIVATE_KEY` | MusicKit : identifiants de la clé développeur ES256 (`.p8`, sauts de ligne `\n`) ; `APPLE_MUSIC_STOREFRONT` optionnel (défaut `us`) |
 | `QOBUZ_APP_ID` / `QOBUZ_APP_SECRET` | Partenariat Qobuz, non actif |
 | `STRIPE_SECRET_KEY` | API Stripe |
 | `STRIPE_WEBHOOK_SECRET` | Signature des webhooks Stripe |
@@ -116,12 +116,21 @@ L'URL de redirection à déclarer chez chaque fournisseur suit le modèle :
 | Deezer | `deezer` | `/api/connections/deezer/callback` | Scopes `basic_access`, `email`, `offline_access`, `manage_library`. |
 | SoundCloud | `soundcloud` | `/api/connections/soundcloud/callback` | OAuth 2.1 avec PKCE, jetons rafraîchis automatiquement. Vérifier les applications autorisées dans le dashboard SoundCloud. |
 | TIDAL | `tidal` | `/api/connections/tidal/callback` | OAuth 2.0 avec PKCE. L'accès à l'API nécessite une approbation de TIDAL. |
-| Apple Music | `apple-music` | - | Nécessite le programme développeur Apple et MusicKit. Connecteur désactivé, message explicite. |
+| Apple Music | `apple-music` | - | Connexion via MusicKit JS (pas de redirection OAuth). Renseigner `APPLE_MUSIC_TEAM_ID`, `APPLE_MUSIC_KEY_ID` et la clé `.p8` d'un compte Apple Developer Program ; un abonnement Apple Music est requis pour autoriser un utilisateur. |
 | YouTube Music | `youtube-music` | - | Pas d'API officielle publique de transfert. Connecteur désactivé. |
 | Amazon Music | `amazon-music` | - | Pas d'API publique de transfert. Connecteur désactivé. |
 | Qobuz | `qobuz` | - | Accès réservé aux partenaires. Connecteur désactivé. |
 
 Les plateformes indisponibles renvoient une erreur `PLATFORM_UNSUPPORTED` et n'affichent jamais de résultat simulé.
+
+### Apple Music (MusicKit)
+
+1. Créer une clé MusicKit dans Apple Developer (Team ID, Key ID, fichier `.p8`).
+2. Renseigner `APPLE_MUSIC_TEAM_ID`, `APPLE_MUSIC_KEY_ID` et `APPLE_MUSIC_PRIVATE_KEY` (contenu PEM avec `\n` échappés).
+3. Facultatif : `APPLE_MUSIC_STOREFRONT` (code pays, `us` par défaut).
+4. Depuis l'écran Connexions, cliquer sur « Connecter » : MusicKit JS ouvre l'autorisation Apple dans le navigateur et le jeton utilisateur est stocké chiffré côté serveur.
+
+Aucune URL de redirection n'est nécessaire. Le jeton développeur ES256 est signé côté serveur et mis en cache 12 heures.
 
 ## Base de données de production
 
@@ -190,7 +199,7 @@ src/
     api/               auth, connections, library, transfers, search, billing, settings
   components/          UI réutilisable et écrans interactifs
   lib/
-    connectors/        Spotify, Deezer, SoundCloud, TIDAL, indisponibles
+    connectors/        Spotify, Deezer, SoundCloud, TIDAL, Apple Music, indisponibles
     matching/          normalisation et scoring
     auth.ts            hachage et authentification
     connections.ts     connexions et rafraîchissement des jetons
@@ -273,7 +282,7 @@ Les routes API protégées renvoient `401` sans session valide. Les routes de pa
 - Mots de passe hachés avec bcrypt (coût 12).
 - Sessions JWT HS256, cookie `httpOnly`, `SameSite=Lax`, 7 jours.
 - Cookies marqués `Secure` uniquement lorsque `NEXT_PUBLIC_APP_URL` utilise HTTPS.
-- Jetons OAuth chiffrés en AES-256-GCM ; la clé n'est jamais exposée au client.
+- Jetons OAuth et Music User Token Apple chiffrés en AES-256-GCM ; la clé n'est jamais exposée au client.
 - État OAuth signé et cookie dédié ; PKCE pour SoundCloud et TIDAL.
 - Limitation de débit en mémoire sur l'authentification et la recherche.
 - Vérification de la signature des webhooks Stripe.
@@ -283,7 +292,8 @@ Important : les identifiants SoundCloud utilisés pendant le développement doiv
 
 ## Limites assumées
 
-- Apple Music, YouTube Music, Amazon Music et Qobuz restent désactivés faute d'API officielle de transfert accessible à ce projet. Aucune simulation n'est présentée comme un succès.
+- YouTube Music, Amazon Music restent désactivés faute d'API officielle de transfert accessible à ce projet ; Qobuz reste réservé aux partenaires. Aucune simulation n'est présentée comme un succès.
+- Apple Music nécessite un compte Apple Developer Program (clé `.p8`) et l'utilisateur doit disposer d'un abonnement Apple Music actif pour autoriser MusicKit.
 - Les quotas des API (Spotify en mode développement, SoundCloud, Deezer) s'appliquent aux transferts réels.
 - La limitation de débit est en mémoire : pour plusieurs instances, utiliser Redis ou un service équivalent.
 - Les correspondances dépendent de la qualité des métadonnées ; la revue manuelle est prévue pour cela.

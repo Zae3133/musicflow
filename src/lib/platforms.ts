@@ -23,6 +23,8 @@ export interface PlatformCapabilities {
   createPlaylist: boolean;
   search: boolean;
   oauth: boolean;
+  /** Authorization happens in the browser (e.g. MusicKit JS), not via OAuth redirect. */
+  clientAuth?: boolean;
 }
 
 export interface PlatformMeta {
@@ -73,11 +75,13 @@ export const PLATFORMS: PlatformMeta[] = [
       createPlaylist: true,
       search: true,
       oauth: false,
+      clientAuth: true,
     },
     limitation:
-      "Apple Music exige un compte Apple Developer Program (jeton développeur ES256) et un jeton utilisateur délivré côté client via MusicKit JS. Le flux serveur seul n'est pas public : l'intégration est préparée mais nécessite votre compte développeur.",
+      "La connexion se fait dans le navigateur via MusicKit JS avec votre compte Apple Music. Le serveur signe les appels avec une clé développeur (.p8) et un abonnement Apple Music actif est requis.",
     docsUrl: "https://developer.apple.com/documentation/applemusicapi",
-    setup: "Renseignez APPLE_MUSIC_TEAM_ID, APPLE_MUSIC_KEY_ID et la clé .p8, puis connectez MusicKit côté client.",
+    setup:
+      "Renseignez APPLE_MUSIC_TEAM_ID, APPLE_MUSIC_KEY_ID et la clé .p8 pour activer la connexion MusicKit.",
   },
   {
     id: "youtube-music",

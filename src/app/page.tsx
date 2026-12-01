@@ -515,7 +515,7 @@ export default function LandingPage() {
             {[
               {
                 q: "Quelles plateformes sont réellement supportées ?",
-                a: "Spotify, Deezer et SoundCloud sont pleinement intégrés via leurs API officielles. TIDAL est implémenté mais nécessite une approbation développeur. Apple Music et Qobuz nécessitent un accès partenaire. YouTube Music et Amazon Music ne proposent pas d'API publique : ils sont explicitement marqués comme indisponibles.",
+                a: "Spotify, Deezer, SoundCloud et Apple Music sont intégrés via leurs API officielles (MusicKit pour Apple). TIDAL est implémenté mais nécessite une approbation développeur. Qobuz nécessite un accès partenaire. YouTube Music et Amazon Music ne proposent pas d'API publique : ils sont explicitement marqués comme indisponibles.",
               },
               {
                 q: "Comment fonctionne le score de confiance ?",

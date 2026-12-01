@@ -19,7 +19,7 @@ const FAQ = [
   },
   {
     q: "Pourquoi certaines plateformes sont indisponibles ?",
-    a: "YouTube Music et Amazon Music ne proposent pas d'API publique permettant de lire ou de créer des playlists. Apple Music et Qobuz nécessitent des accès développeur/partenaire. TIDAL exige une approbation. MusicFlow ne simule jamais ces connexions : le statut réel est affiché et aucune opération factice n'est exécutée.",
+    a: "YouTube Music et Amazon Music ne proposent pas d'API publique permettant de lire ou de créer des playlists. Qobuz nécessite un accès partenaire et TIDAL une approbation. Apple Music fonctionne via MusicKit avec une clé développeur : la connexion se fait dans le navigateur. MusicFlow ne simule jamais ces connexions : le statut réel est affiché et aucune opération factice n'est exécutée.",
   },
   {
     q: "Que se passe-t-il en cas de dépassement des limites d'API ?",

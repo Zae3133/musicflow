@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { ConnectorError } from "@/lib/connectors/types";
 
 export class ApiError extends Error {
   status: number;
@@ -17,6 +18,22 @@ export function jsonError(error: unknown): NextResponse {
     return NextResponse.json(
       { error: error.message, code: error.code },
       { status: error.status },
+    );
+  }
+  if (error instanceof ConnectorError) {
+    const status =
+      error.code === "AUTH_REQUIRED" || error.code === "AUTH_EXPIRED"
+        ? 401
+        : error.code === "RATE_LIMITED"
+          ? 429
+          : error.code === "NOT_CONFIGURED" ||
+              error.code === "PLATFORM_UNSUPPORTED" ||
+              error.code === "MUSICKIT_REQUIRED"
+            ? 400
+            : 502;
+    return NextResponse.json(
+      { error: error.message, code: error.code },
+      { status },
     );
   }
   if (error instanceof ZodError) {

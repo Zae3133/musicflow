@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlatformIcon } from "@/components/platform-icon";
+import { AppleMusicConnect } from "@/components/apple-music-connect";
 
 export interface ConnectionView extends PlatformMeta {
   configured: boolean;
@@ -90,11 +91,16 @@ export function ConnectionsGrid({
     <div className="grid gap-3 sm:grid-cols-2">
       {platforms.map((platform) => {
         const connected = Boolean(platform.connection);
-        const status = STATUS[platform.status];
+        const isClientAuth = Boolean(platform.capabilities.clientAuth);
+        const status =
+          isClientAuth && platform.configured
+            ? STATUS.live
+            : STATUS[platform.status];
         const canConnect =
           platform.configured &&
           platform.capabilities.oauth &&
           !["unsupported", "requires-setup"].includes(platform.status);
+        const canClientConnect = isClientAuth && platform.configured;
 
         return (
           <Card key={platform.id} className="flex flex-col">
@@ -125,7 +131,8 @@ export function ConnectionsGrid({
                 </div>
               ) : platform.configured ? (
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                  {platform.setup}
+                  Connectez votre compte pour importer votre bibliothèque et
+                  créer des playlists.
                 </p>
               ) : (
                 <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-xs text-amber-100/80">
@@ -156,6 +163,8 @@ export function ConnectionsGrid({
                     )}
                     Déconnecter
                   </Button>
+                ) : canClientConnect ? (
+                  <AppleMusicConnect />
                 ) : canConnect ? (
                   <Button asChild size="sm">
                     <a href={`/api/connections/${platform.id}/authorize`}>
@@ -166,7 +175,7 @@ export function ConnectionsGrid({
                 ) : (
                   <Button size="sm" variant="secondary" disabled>
                     <Unplug className="h-3.5 w-3.5" />
-                    Indisponible
+                    {isClientAuth ? "Configuration requise" : "Indisponible"}
                   </Button>
                 )}
                 <Button asChild variant="ghost" size="sm">

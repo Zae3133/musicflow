@@ -1,4 +1,5 @@
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
+import { appleMusicConnector } from "./apple-music";
 import { deezerConnector } from "./deezer";
 import { soundcloudConnector } from "./soundcloud";
 import { spotifyConnector } from "./spotify";
@@ -9,7 +10,6 @@ import type { MusicConnector } from "./types";
 const unsupported = new Map(
   PLATFORMS.filter(
     (platform) =>
-      platform.id === "apple-music" ||
       platform.id === "youtube-music" ||
       platform.id === "amazon-music" ||
       platform.id === "qobuz",
@@ -18,7 +18,7 @@ const unsupported = new Map(
 
 const connectors: Record<PlatformId, MusicConnector> = {
   spotify: spotifyConnector,
-  "apple-music": unsupported.get("apple-music")!,
+  "apple-music": appleMusicConnector,
   "youtube-music": unsupported.get("youtube-music")!,
   deezer: deezerConnector,
   tidal: tidalConnector,
