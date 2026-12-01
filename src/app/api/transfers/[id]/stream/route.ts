@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getAppUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 const TERMINAL = ["COMPLETED", "PARTIAL", "FAILED", "CANCELLED"];
 

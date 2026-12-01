@@ -4,7 +4,7 @@ import { ApiError, jsonError } from "@/lib/http";
 import { rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 import { executeTransfer } from "@/lib/transfers";
 
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 export async function POST(
   _request: Request,
