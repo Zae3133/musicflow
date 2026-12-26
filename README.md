@@ -32,7 +32,7 @@ Plateforme de transfert de playlists et de bibliothèques musicales entre servic
 - Plans Free et Pro avec application réelle des limites.
 - Facturation Stripe (checkout, portail client, webhook).
 - Export des données personnelles (RGPD) et suppression de compte.
-- Interface sombre premium, responsive.
+- Interface sombre premium.
 
 ## Stack
 
